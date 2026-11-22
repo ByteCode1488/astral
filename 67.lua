@@ -5446,12 +5446,12 @@ do -- Library
                     Size = UDim2.new(1, -2, 1, -2),
                     TopImage = "rbxassetid://158362264",
                     Position = UDim2.new(0, 1, 0, 1),
-                    CanvasSize = UDim2.new(0, 0, 0, 0),
                     CanvasPosition = Vector2.new(0, 0),
                     BottomImage = "rbxassetid://158362264",
                     BorderSizePixel = 0,
-                    BackgroundColor3 = Color3.fromRGB(40, 40, 40),
+                    BackgroundTransparency = 1,
                     AutomaticCanvasSize = Enum.AutomaticSize.Y,
+                    ZIndex = 2,
                     Parent = SectionInline
                 })
                 --
