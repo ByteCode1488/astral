@@ -52,6 +52,13 @@ local UIContainer = gethui and gethui() or CoreGui
 local BootstrapPlayers = Players
 local LPHNoVirtualize = LPH_NO_VIRTUALIZE
 
+-- Ensure Instance global is available (fix for loadstring environments)
+local Instance = Instance or _G.Instance or game.Instance or (function()
+    local success, result = pcall(function() return _G.Instance end)
+    if success and result then return result end
+    return nil
+end)()
+
 local PlayerStatus = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("PlayerStatus"))
 local ESP = {}
 local ChamsContainer
@@ -130,6 +137,7 @@ for _, player in ipairs(BootstrapPlayers:GetPlayers()) do
 end
 
 local function EnsureRootInstances()
+    local Instance = Instance  -- Ensure local reference for loadstring environments
     if not ChamsContainer or not ChamsContainer.Parent then
         ChamsContainer = Instance.new("Folder")
         ChamsContainer.Name = "SensoryESP_Chams"
@@ -786,6 +794,7 @@ local function GetInstanceFromPath(path)
 end
 
 local function CreateLine(parent)
+    local Instance = Instance  -- Ensure local reference for loadstring environments
     local line = Instance.new("Frame")
     line.BorderSizePixel = 0
     line.BackgroundColor3 = ESPConfig.BoxColor
@@ -801,6 +810,7 @@ local function CreateLine(parent)
 end
 
 local CreateESPObj = LPHNoVirtualize(function(name)
+    local Instance = Instance  -- Ensure local reference for loadstring environments
     local espObj = {
         Visible = false,
         Lines = {},
@@ -1022,6 +1032,7 @@ end)
 local UpdateESPObj = LPHNoVirtualize(function(espObj, position, size, name, distanceStuds, instance, isCheap, nonHuman,
                                               noStatus,
                                               configOverride, onScreen)
+    local Instance = Instance  -- Ensure local reference for loadstring environments
     local cfgCache = {}
     local function GetCfg(path)
         local cached = cfgCache[path]
