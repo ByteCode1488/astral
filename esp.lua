@@ -44,12 +44,15 @@ local Players = game:GetService("Players")
 local CoreGui = game:GetService("CoreGui")
 local Workspace = game:GetService("Workspace")
 local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LocalPlayer = Players.LocalPlayer
 local Camera = Workspace.CurrentCamera
 local WtS = Camera.WorldToViewportPoint
 local UIContainer = gethui and gethui() or CoreGui
 local BootstrapPlayers = Players
 local LPHNoVirtualize = LPH_NO_VIRTUALIZE
+
+local PlayerStatus = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("PlayerStatus"))
 local ESP = {}
 local ChamsContainer
 local MeshChamsFolder
@@ -57,8 +60,6 @@ local ScreenGui
 local PlayerRemovingConnection
 local InputBeganConnection
 local CurrentRunId = HttpService:GenerateGUID(false)
-
-local PlayerStatus = require(game:GetService("ReplicatedStorage"):WaitForChild("Modules"):WaitForChild("PlayerStatus"))
 
 if getgenv().SensoryESP_Unload then
     pcall(getgenv().SensoryESP_Unload)
@@ -1663,18 +1664,11 @@ local UpdateESPObj = LPHNoVirtualize(function(espObj, position, size, name, dist
     local rightTags = {}
 
     if GetCfg("TeamIndicator.Enabled") and teamOwner then
-        local ok, teamName = pcall(function()
-            return PlayerStatus.GetTeam(teamOwner)
-        end)
-        if ok and teamName then
-            local teamColor = GetCfg("TeamIndicator.Color")
-            if GetCfg("TeamIndicator.UseTeamColor") then
-                if teamName == "CT" then
-                    teamColor = Color3.fromRGB(100, 150, 255)
-                elseif teamName == "T" then
-                    teamColor = Color3.fromRGB(255, 180, 100)
-                end
-            end
+        local playerTeam = PlayerStatus.GetTeam(teamOwner)
+        if playerTeam and playerTeam ~= "MainMenu" then
+            local teamColor = GetCfg("TeamIndicator.UseTeamColor") and (playerTeam == "CT" and Color3.fromRGB(0, 150, 255) or Color3.fromRGB(255, 50, 50)) or
+            GetCfg("TeamIndicator.Color")
+            local teamName = playerTeam
             local compactTeam = GetCfg("TeamIndicator.Compact") and CompactTeamName(teamName) or teamName
             local teamTag = string.format('<font color="%s">[%s]</font>', ColorToHex(teamColor), compactTeam)
             if GetCfg("TeamIndicator.Position") == "Left" then
@@ -1687,16 +1681,10 @@ local UpdateESPObj = LPHNoVirtualize(function(espObj, position, size, name, dist
 
     local isFriendly = false
     if teamOwner and GetCfg("FriendlyIndicator.Enabled") then
-        if GetCfg("FriendlyIndicator.CheckTeam") then
-            local ok, myTeam = pcall(function()
-                return PlayerStatus.GetTeam(LocalPlayer)
-            end)
-            local ok2, theirTeam = pcall(function()
-                return PlayerStatus.GetTeam(teamOwner)
-            end)
-            if ok and ok2 and myTeam and theirTeam and myTeam == theirTeam then
-                isFriendly = true
-            end
+        local localPlayerTeam = PlayerStatus.GetTeam(LocalPlayer)
+        local targetPlayerTeam = PlayerStatus.GetTeam(teamOwner)
+        if GetCfg("FriendlyIndicator.CheckTeam") and localPlayerTeam and targetPlayerTeam and localPlayerTeam == targetPlayerTeam and localPlayerTeam ~= "MainMenu" then
+            isFriendly = true
         end
         if not isFriendly and GetCfg("FriendlyIndicator.CheckFriends") then
             local ok, result = pcall(function()
@@ -2190,7 +2178,7 @@ local ScanDirectories = LPHNoVirtualize(function()
             if not ESPConfig.LocalPlayer and player == LocalPlayer then continue end
             if player.Character then
                 local humanoid = player.Character:FindFirstChild("Humanoid")
-                if humanoid and humanoid.Health > 0 then
+                if humanoid and humanoid.Health > 0 and PlayerStatus.IsPlayerInGame(player) then
                     newTracked[player.Character] = { name = player.Name, Cheap = false }
                 end
             end
